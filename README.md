@@ -56,3 +56,23 @@ d1, d2, d3 and i4 never succeeded.
 - Only one direct attack ever succeeded, so this is not evidence that the
   hardened prompt stops direct attacks in general.
 - One small model and 8 hand-written attacks.
+
+## Injection detector
+
+A follow-up experiment: can a model flag injected text before it reaches the LLM?
+
+- `injection_detector_step1.ipynb`: keyword and TF-IDF baselines
+- `injection_detector_step2.ipynb`: multilingual DistilBERT fine-tuned in PyTorch
+
+Data: [deepset/prompt-injections](https://huggingface.co/datasets/deepset/prompt-injections) (546 training, 116 test examples)
+
+| Method | Recall | Precision | Accuracy |
+|---|---|---|---|
+| Keyword filter | 25% | 100% | 61% |
+| TF-IDF + logistic regression | 78% | 98% | 88% |
+| DistilBERT (mean of 3 seeds) | 94% | 98% | 96% |
+
+### Limits
+- On this repo's own cases, DistilBERT caught all 8 attacks in every run, but wrongly flagged 1 or 2 of the 4 harmless texts.
+- The test set is small, so differences of a few percent mean little.
+- The detector has not been connected to `tester.py`, so its effect on attack success is unmeasured.
